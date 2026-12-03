@@ -21,7 +21,7 @@ paths:
             $ref: '#/components/schemas/CategoryCode'
         - name: cursor
           in: query
-          description: 上一页的 X-Next-Cursor 响应头值。
+          description: 上一页的 X-Next-Cursor 响应头值。游标是友链 ID，数值可随权重排序增大或减小。
           schema:
             $ref: '#/components/schemas/Id'
         - name: limit
@@ -33,7 +33,7 @@ paths:
             default: 20
       responses:
         '200':
-          description: 按友链 ID 倒序分发 FFLink 数组。空页返回空数组。
+          description: 按内部权重降序分发 FFLink 数组，同权重按友链 ID 降序。空页返回空数组。
           headers:
             X-Next-Cursor:
               description: 下一页的游标。到达最后一页时省略此响应头。

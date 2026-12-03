@@ -7,4 +7,7 @@ hero:
     - text: FufuLinks · FFLink API 文档
       link: /fufulinks/
       icon: right-arrow
+    - text: FufuMail · 项目文档
+      link: /fufumail/
+      icon: right-arrow
 ---
