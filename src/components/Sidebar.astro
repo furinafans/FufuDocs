@@ -1,0 +1,94 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+
+const { sidebar } = Astro.locals.starlightRoute;
+type SidebarLink = Extract<(typeof sidebar)[number], { type: 'link' }>;
+type IconName = Parameters<typeof Icon>[0]['name'];
+
+// 各项目的侧栏只有一层链接，分组一律展开为平铺列表。
+const flatten = (entries: typeof sidebar): SidebarLink[] =>
+	entries.flatMap((entry) => (entry.type === 'link' ? [entry] : flatten(entry.entries)));
+
+// 图标由页面 frontmatter 的 sidebar.attrs['data-icon'] 指定，值为 Starlight 内置图标名。
+const links = flatten(sidebar).map((entry) => {
+	const { 'data-icon': icon, class: className, ...attrs } = entry.attrs;
+	return { ...entry, icon: (icon as IconName | undefined) ?? 'document', attrs, className };
+});
+---
+
+<div class="fufu-sidebar">
+	<ul id="fufudocs-project-nav" class="fufu-sidebar__list" role="list">
+		{links.map((entry) => (
+			<li>
+				<a
+					{...entry.attrs}
+					href={entry.href}
+					aria-current={entry.isCurrent ? 'page' : undefined}
+					class:list={['fufu-sidebar__item', entry.className]}
+				>
+					<Icon name={entry.icon} class="fufu-sidebar__icon" size="1.25rem" />
+					<span class="fufu-sidebar__label">{entry.label}</span>
+					<span class="fufu-sidebar__tip" aria-hidden="true">{entry.label}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+
+	<div class="fufu-sidebar__footer">
+		<button
+			type="button"
+			class="fufu-sidebar__item fufu-sidebar__toggle"
+			data-sidebar-toggle
+			aria-controls="fufudocs-project-nav"
+			aria-expanded="true"
+			hidden
+		>
+			<Icon name="left-caret" class="fufu-sidebar__icon fufu-sidebar__caret" size="1.25rem" />
+			<span class="fufu-sidebar__label">
+				<span data-when="expanded">收起侧栏</span>
+				<span data-when="collapsed">展开侧栏</span>
+			</span>
+			<span class="fufu-sidebar__tip" aria-hidden="true">展开侧栏</span>
+		</button>
+	</div>
+</div>
+
+<div class="fufu-sidebar__mobile-preferences md:sl-hidden"><MobileMenuFooter /></div>
+
+<script>
+	const STORAGE_KEY = 'fufudocs-sidebar';
+	const root = document.documentElement;
+	const toggle = document.querySelector<HTMLButtonElement>('[data-sidebar-toggle]');
+	const sidebar = document.querySelector('.fufu-sidebar');
+
+	const syncState = () => {
+		toggle?.setAttribute('aria-expanded', String(!root.hasAttribute('data-sidebar-collapsed')));
+	};
+
+	syncState();
+	toggle?.removeAttribute('hidden');
+	toggle?.addEventListener('click', () => {
+		const collapsed = root.toggleAttribute('data-sidebar-collapsed');
+		try {
+			localStorage.setItem(STORAGE_KEY, collapsed ? 'collapsed' : 'expanded');
+		} catch {}
+		syncState();
+	});
+
+	// Tooltip 只补充视觉标签，链接名称从原始文字读取。Escape 可在不移开焦点时关闭浮层。
+	const items = sidebar?.querySelectorAll('.fufu-sidebar__item');
+	document.addEventListener('keydown', (event) => {
+		if (event.key !== 'Escape' || !root.hasAttribute('data-sidebar-collapsed')) return;
+		items?.forEach((item) => {
+			if (item.matches(':hover, :focus-visible')) item.setAttribute('data-tooltip-dismissed', '');
+		});
+	});
+	items?.forEach((item) => {
+		const clearDismissal = () => {
+			if (!item.matches(':hover, :focus-visible')) item.removeAttribute('data-tooltip-dismissed');
+		};
+		item.addEventListener('pointerleave', clearDismissal);
+		item.addEventListener('focusout', clearDismissal);
+	});
+</script>

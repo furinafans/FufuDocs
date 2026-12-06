@@ -1,0 +1,406 @@
+/* 共享色板与 Starlight 界面同步，代码高亮继续使用 Expressive Code 的主题。 */
+@media screen {
+	:root {
+		--sl-color-white: #f1f5fc;
+		--sl-color-gray-2: #c2cddd;
+		--sl-color-gray-3: #9caec4;
+		--sl-color-gray-5: #29384a;
+		--sl-color-gray-6: #1a2533;
+		--sl-color-black: #111a26;
+		--sl-color-bg-nav: #151f2d;
+		--sl-color-bg-sidebar: #151f2d;
+		--sl-color-hairline-shade: #29384a;
+		--sl-color-accent-high: #9fcaff;
+		--sl-color-accent: #70aeff;
+		--sl-color-accent-low: #1c3554;
+		--fufu-surface: #192534;
+		--fufu-stroke: #2b3b4e;
+		--fufu-hover: #213145;
+		--sl-font: 'Aptos', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei';
+		--sl-nav-height: 3.75rem;
+		--sl-nav-pad-x: clamp(0.625rem, 2vw, 1.75rem);
+		--sl-nav-gap: clamp(0.375rem, 1.4vw, 1.25rem);
+		--sl-menu-button-size: 2.25rem;
+	}
+
+	:root[data-theme='light'] {
+		--sl-color-white: #142338;
+		--sl-color-gray-2: #405169;
+		--sl-color-gray-3: #576982;
+		--sl-color-gray-5: #d6e0ed;
+		--sl-color-gray-6: #edf2f8;
+		--sl-color-black: #fff;
+		--sl-color-bg-nav: #fbfcfe;
+		--sl-color-bg-sidebar: #f6f8fc;
+		--sl-color-hairline-shade: #dce5f0;
+		--sl-color-accent-high: #174c8b;
+		--sl-color-accent: #1d5da7;
+		--sl-color-accent-low: #e4eefa;
+		--fufu-surface: #f5f8fc;
+		--fufu-stroke: #dce5f0;
+		--fufu-hover: #ebf1f8;
+	}
+}
+
+/* 顶栏按控件本身分配空间，搜索宽度独立于左栏状态。 */
+.fufu-header,
+.fufu-header__start,
+.fufu-header__end,
+.fufu-header__social {
+	display: flex;
+	align-items: center;
+}
+
+.fufu-header {
+	height: 100%;
+	gap: clamp(0.25rem, 1vw, 0.875rem);
+}
+
+.fufu-header__start {
+	min-width: 0;
+	margin-inline-end: auto;
+	gap: clamp(0.375rem, 1.6vw, 1.375rem);
+}
+
+.fufu-header__end,
+.fufu-header__social {
+	gap: 0.5rem;
+}
+
+.fufu-header .site-title {
+	color: var(--sl-color-white);
+	font-size: clamp(1rem, 1.45vw, 1.25rem);
+	font-weight: 740;
+	letter-spacing: -0.025em;
+}
+
+.fufu-projects {
+	position: relative;
+	min-width: 0;
+}
+
+.fufu-projects summary,
+.fufu-header [data-open-modal] {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-height: 2.25rem;
+	border-radius: 0.4375rem;
+	color: var(--sl-color-gray-2);
+}
+
+.fufu-projects summary {
+	padding-inline: clamp(0.3125rem, 1vw, 0.625rem);
+	border: 1px solid var(--fufu-stroke);
+	background: var(--fufu-surface);
+	font-size: 0.8125rem;
+	font-weight: 620;
+	line-height: 1.25;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.fufu-projects summary::-webkit-details-marker {
+	display: none;
+}
+
+.fufu-projects summary > svg {
+	flex: none;
+}
+
+.fufu-projects nav {
+	position: absolute;
+	inset-block-start: calc(100% + 0.625rem);
+	inset-inline-start: 0;
+	inline-size: max-content;
+	max-inline-size: min(16rem, calc(100vw - 7rem));
+	padding: 0.3125rem;
+	border: 1px solid var(--fufu-stroke);
+	border-radius: 0.625rem;
+	background: var(--sl-color-bg);
+	box-shadow: var(--sl-shadow-md);
+}
+
+.fufu-projects nav a {
+	display: block;
+	padding: 0.5rem 0.625rem;
+	border-radius: 0.375rem;
+	color: var(--sl-color-gray-2);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	text-decoration: none;
+}
+
+.fufu-projects nav a[aria-current='true'] {
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-text-accent);
+	font-weight: 650;
+}
+
+.fufu-header [data-open-modal] {
+	min-width: 2.25rem;
+	height: 2.25rem;
+	padding-inline: 0.3125rem;
+}
+
+.fufu-header :is(summary, [data-open-modal], nav a):hover {
+	background: var(--fufu-hover);
+	color: var(--sl-color-white);
+}
+
+.fufu-header starlight-theme-select label {
+	border-radius: 0.4375rem;
+}
+
+@media screen and (width < 50rem) {
+	.fufu-header__end { gap: 0; }
+	.fufu-header__social { display: none; }
+
+	/* 隐藏主题入口的文字，保留原生 select、系统选项和可访问名称。 */
+	.fufu-header starlight-theme-select label { justify-content: center; }
+	.fufu-header starlight-theme-select .caret { display: none; }
+	.fufu-header starlight-theme-select .label-icon { inset-inline-start: auto; }
+	.fufu-header starlight-theme-select select {
+		width: 2.25rem;
+		height: 2.25rem;
+		margin: 0;
+		padding: 0;
+		color: transparent;
+	}
+
+	.fufu-sidebar__mobile-preferences starlight-theme-select { display: none; }
+
+	.sl-menu-button,
+	[data-theme='light'] .sl-menu-button {
+		border: 1px solid var(--fufu-stroke);
+		border-radius: 0.4375rem;
+		background: var(--fufu-surface);
+		color: var(--sl-color-white);
+		box-shadow: none;
+	}
+
+	.sl-menu-button:has(~ :popover-open),
+	[data-theme='light'] .sl-menu-button:has(~ :popover-open) {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-text-accent);
+	}
+}
+
+@media screen and (min-width: 50rem) {
+	.fufu-header {
+		display: grid;
+		grid-template-columns: minmax(max-content, 1fr) minmax(12rem, 23rem) minmax(max-content, 1fr);
+		gap: var(--sl-nav-gap);
+	}
+
+	.fufu-header__end { grid-column: 3; justify-self: end; }
+	.fufu-header__social { padding-inline-end: 0.625rem; border-inline-end: 1px solid var(--fufu-stroke); }
+	.fufu-header__social:empty { display: none; }
+
+	.fufu-header [data-open-modal] {
+		justify-content: start;
+		gap: 0.5rem;
+		max-width: none;
+		padding-inline: 0.6875rem 0.5rem;
+		border-color: var(--fufu-stroke);
+		background: var(--fufu-surface);
+	}
+
+	.fufu-header button[data-open-modal] > kbd {
+		border: 1px solid var(--fufu-stroke);
+		background: var(--sl-color-bg-nav);
+		line-height: 1.5;
+	}
+}
+
+.fufu-docs-layout {
+	--sl-content-width: 49rem;
+	--sl-content-pad-x: clamp(1rem, 3.4vw, 2.75rem);
+	--sl-content-gap-y: 1rem;
+	--sl-text-h1: clamp(1.875rem, 1.475rem + 1.4vw, 2.625rem);
+	--sl-text-h2: clamp(1.375rem, 1.2rem + 0.5vw, 1.6875rem);
+	--sl-text-h3: 1.1875rem;
+	--sl-line-height-headings: 1.3;
+	--sl-text-code-sm: 0.84em;
+}
+
+.fufu-docs-main {
+	min-inline-size: 0;
+	isolation: isolate;
+}
+
+@media screen {
+	/* 由阅读容器统一提供两侧留白，正文列的边缘即阅读文字的边缘。 */
+	.fufu-docs-layout {
+		max-inline-size: calc(var(--sl-content-width) + 2 * var(--sl-content-pad-x));
+		margin-inline: auto;
+		padding-inline: var(--sl-content-pad-x);
+	}
+
+	.fufu-docs-layout .content-panel { padding-inline: 0; }
+}
+
+@media screen and (50rem <= width < 72rem) {
+	/* 中屏沿用原生可展开目录，目录栏横跨视口并位于左栏上方。 */
+	.fufu-docs-toc mobile-starlight-toc nav {
+		inset-inline-start: 0;
+		z-index: var(--sl-z-index-menu);
+	}
+}
+
+@media screen and (min-width: 72rem) {
+	.fufu-docs-layout--with-toc {
+		--fufu-toc-width: clamp(11rem, 15vw, 14rem);
+		--fufu-reading-gap: 2.5rem;
+		/* 正文和目录作为一个整体居中，空间不足时收窄正文列。 */
+		max-inline-size: calc(
+			var(--sl-content-width) + var(--fufu-reading-gap) + var(--fufu-toc-width) +
+			2 * var(--sl-content-pad-x)
+		);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--fufu-toc-width);
+		column-gap: var(--fufu-reading-gap);
+		align-items: start;
+	}
+
+	.fufu-docs-layout--with-toc .fufu-docs-main { grid-column: 1; grid-row: 1; }
+
+	.fufu-docs-toc {
+		position: sticky;
+		inset-block-start: var(--sl-nav-height);
+		grid-column: 2;
+		grid-row: 1;
+		max-block-size: calc(100dvh - var(--sl-nav-height));
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+
+	/* 目录沿用 Starlight 的滚动高亮，取消默认与左侧栏联动的宽度计算。 */
+	.fufu-docs-toc .right-sidebar-panel { padding: 2.5rem 0.625rem 1.25rem 0; }
+	.fufu-docs-toc .right-sidebar-panel .sl-container {
+		width: 100%;
+		max-width: none;
+		padding-inline-start: 0.875rem;
+		border-inline-start: 1px solid var(--fufu-stroke);
+	}
+
+	.fufu-docs-toc .right-sidebar-panel h2 {
+		margin: 0 0 0.625rem;
+		padding-inline-start: 0.5rem;
+		font-size: 0.8125rem;
+		font-weight: 700;
+	}
+
+	.fufu-docs-toc a { padding-block: 0.375rem; line-height: 1.45; }
+	.fufu-docs-toc a:hover { background: var(--fufu-hover); }
+	.fufu-docs-toc a[aria-current='true'] {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-text-accent);
+		font-weight: 650;
+	}
+}
+
+@media screen {
+	.fufu-docs-main .content-panel { padding-block: 1.375rem 1.75rem; }
+	.fufu-docs-main .content-panel:has(h1#_top) { padding-block: clamp(1.75rem, 3.6vw, 3.25rem) 0; }
+	.fufu-docs-main .content-panel + .content-panel { border-block-start: 0; }
+	.fufu-docs-main h1#_top {
+		margin: 0;
+		padding-block-end: 1.125rem;
+		border-block-end: 1px solid var(--fufu-stroke);
+		font-weight: 750;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.fufu-docs-main .sl-markdown-content { line-height: 1.75; }
+	.fufu-docs-main .sl-markdown-content > * { min-inline-size: 0; }
+	.fufu-docs-main .sl-markdown-content > :is(.level-h2, h2):not(:first-child) { margin-block-start: 2.75rem; }
+	.fufu-docs-main .sl-markdown-content > :is(.level-h3, h3):not(:first-child) { margin-block-start: 1.875rem; }
+	.fufu-docs-main .sl-markdown-content > :is(.sl-heading-wrapper, h2, h3) + :is(p, ul, ol, table) {
+		margin-block-start: 0.625rem;
+	}
+	.fufu-docs-main .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) { font-weight: 690; }
+
+	.fufu-docs-main .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+		border-radius: 0.25rem;
+		color: var(--sl-color-white);
+		padding: 0.12em 0.32em;
+		box-decoration-break: clone;
+		-webkit-box-decoration-break: clone;
+		overflow-wrap: anywhere;
+	}
+
+	/* 保留代码块的原生高亮、横向滚动和复制交互。 */
+	.fufu-docs-main .expressive-code {
+		--ec-brdRad: 0.625rem;
+		--ec-brdCol: var(--fufu-stroke);
+		--ec-codeFontSize: 0.8125rem;
+		--ec-codeLineHt: 1.65;
+		max-inline-size: 100%;
+	}
+
+	.fufu-docs-main .expressive-code .frame .header { font-weight: 620; }
+	.fufu-docs-main .expressive-code .frame.is-terminal .header::before { display: none; }
+	/* 复制入口使用标题栏空间，避免遮挡窄屏下的第一行代码。 */
+	.fufu-docs-main .expressive-code .frame.has-title .copy { inset-block-start: 0.0625rem; }
+	.fufu-docs-main .expressive-code .frame.has-title .copy button { background: transparent; }
+	.fufu-docs-main .expressive-code .frame.has-title .copy button:not(:hover, :focus-visible) { opacity: 0.75; }
+	.fufu-docs-main .expressive-code .frame.has-title .copy button::before { opacity: 0; }
+
+	/* 表格保留原生表头与单元格，窄屏优先在路径和说明内换行。 */
+	.fufu-docs-main .sl-markdown-content table:not(:where(.not-content *)) {
+		display: table;
+		inline-size: 100%;
+		table-layout: auto;
+		border: 1px solid var(--fufu-stroke);
+		border-radius: 0.625rem;
+		font-size: 0.875rem;
+		line-height: 1.55;
+	}
+
+	.fufu-docs-main .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+		padding: 0.625rem clamp(0.4375rem, 1.4vw, 0.875rem);
+		border-block-end: 1px solid var(--fufu-stroke);
+		vertical-align: top;
+		overflow-wrap: anywhere;
+	}
+
+	.fufu-docs-main .sl-markdown-content th:not(:where(.not-content *)) { background: var(--fufu-surface); }
+	.fufu-docs-main th:first-child { border-start-start-radius: 0.5625rem; }
+	.fufu-docs-main th:last-child { border-start-end-radius: 0.5625rem; }
+	.fufu-docs-main tbody tr:last-child > td { border-block-end: 0; }
+	.fufu-docs-main tr:hover > td { background: var(--fufu-surface); }
+	.fufu-docs-main td:has(> .fufu-method) { inline-size: 1%; }
+
+	.fufu-docs-main :is(.fufu-api-path, td:has(> .fufu-method) + td > code) {
+		color: var(--sl-color-text-accent);
+	}
+}
+
+@media screen and (width < 36rem) {
+	/* 窄屏优先给长路径留出可扫描的列宽。 */
+	.fufu-docs-main td:has(> .fufu-method) + td { inline-size: 42%; }
+}
+
+.fufu-method {
+	display: inline-block;
+	padding: 0.16em 0.42em;
+	border-radius: 0.25rem;
+	background: var(--method-bg, var(--sl-color-accent-low));
+	color: var(--method-ink, var(--sl-color-text-accent));
+	font: 700 0.75rem / 1.4 var(--__sl-font-mono);
+	letter-spacing: 0.015em;
+	white-space: nowrap;
+}
+
+.fufu-method[data-method='POST'] { --method-bg: var(--sl-color-green-low); --method-ink: var(--sl-color-green-high); }
+.fufu-method[data-method='PATCH'] { --method-bg: var(--sl-color-orange-low); --method-ink: var(--sl-color-orange-high); }
+.fufu-method[data-method='DELETE'] { --method-bg: var(--sl-color-red-low); --method-ink: var(--sl-color-red-high); }
+
+@media print {
+	.fufu-header { display: block; }
+	.fufu-header :is(.fufu-projects, .fufu-header__search, .fufu-header__end) { display: none; }
+	.fufu-docs-toc { display: none; }
+}

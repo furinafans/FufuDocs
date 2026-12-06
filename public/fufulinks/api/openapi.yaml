@@ -2,10 +2,8 @@ openapi: 3.1.0
 info:
   title: FufuLinks API
   version: 1.0.0
-  description: 基于 FFLink 的公共友链读取和申请提交接口。
+  description: 基于 FFLink 的公共友链读取接口。
 servers:
-  - url: http://127.0.0.1:8080
-    description: 本机开发
   - url: https://links.furina.blog
     description: 约定的正式公共入口
 paths:
@@ -103,50 +101,6 @@ paths:
                     type: integer
                     format: int64
                     minimum: 0
-  /api/v1/applications:
-    post:
-      operationId: submitLinkApplication
-      summary: 提交友链申请
-      description: 提交 FFLink 字段及选填的联系邮箱。标签可省略，提供时最多 10 个且须为已登记编码。名称和简介须含非空白字符。
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ApplicationRequest'
-            example:
-              title: 独立博客
-              imgurl: https://blog.example.org/avatar.png
-              desc: 记录技术与生活。
-              siteurl: https://blog.example.org/
-              tags: [technology, lifestyle]
-      responses:
-        '201':
-          description: 已保存并进入待审核队列。
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [id, status]
-                properties:
-                  id:
-                    $ref: '#/components/schemas/Id'
-                  status:
-                    const: PENDING
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '409':
-          description: 该站点已有待审核申请或已登记。
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: 启用 AI 审核且已达到本分钟的申请接收上限。
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
 components:
   responses:
     BadRequest:
@@ -174,30 +128,6 @@ components:
           type: string
     FFLink:
       $ref: '../schema/fflink.schema.json'
-    ApplicationRequest:
-      type: object
-      required: [title, imgurl, desc, siteurl]
-      additionalProperties: false
-      properties:
-        title:
-          $ref: '../schema/fflink.schema.json#/properties/title'
-        imgurl:
-          $ref: '../schema/fflink.schema.json#/properties/imgurl'
-        desc:
-          $ref: '../schema/fflink.schema.json#/properties/desc'
-        siteurl:
-          $ref: '../schema/fflink.schema.json#/properties/siteurl'
-        tags:
-          $ref: '../schema/fflink.schema.json#/properties/tags'
-        email:
-          description: 选填，仅保存于申请记录。提交时会裁去首尾空白，空白值视为未填写。
-          anyOf:
-            - type: string
-              format: email
-              maxLength: 254
-            - type: string
-              pattern: '^\s*$'
-            - type: 'null'
     Problem:
       type: object
       required: [status, detail]

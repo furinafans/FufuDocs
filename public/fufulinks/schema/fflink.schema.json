@@ -12,7 +12,7 @@
     "imgurl": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https?://"
+      "pattern": "^https://"
     },
     "desc": {
       "type": "string",
@@ -21,7 +21,7 @@
     "siteurl": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https?://"
+      "pattern": "^https://"
     },
     "tags": {
       "type": "array",

@@ -1,0 +1,162 @@
+/* 只有侧栏面板的实际宽度参与展开和折叠动画。 */
+@property --fufu-sidebar-width {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 240px;
+}
+
+.fufu-sidebar {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+}
+
+.fufu-sidebar__list {
+	display: grid;
+	gap: 0.25rem;
+	list-style: none;
+	padding: 0;
+}
+
+.fufu-sidebar__item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.6875rem;
+	border: 0;
+	border-radius: 0.4375rem;
+	background: transparent;
+	color: var(--sl-color-gray-2);
+	font: inherit;
+	font-size: var(--sl-text-sm);
+	line-height: 1.4;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.fufu-sidebar__item:hover,
+.fufu-sidebar__item:focus-visible {
+	color: var(--sl-color-white);
+	background: var(--fufu-hover);
+}
+
+.fufu-sidebar__item:focus-visible {
+	outline: 2px solid var(--sl-color-text-accent);
+	outline-offset: -2px;
+}
+
+.fufu-sidebar__item[aria-current='page'] {
+	color: var(--sl-color-text-accent);
+	background: var(--sl-color-accent-low);
+	font-weight: 680;
+}
+
+.fufu-sidebar__item[aria-current='page']::before {
+	content: '';
+	position: absolute;
+	inset-block: 0.6875rem;
+	inset-inline-start: 0;
+	border-inline-start: 2px solid currentColor;
+	border-radius: 2px;
+}
+
+.fufu-sidebar__icon { flex: none; }
+
+.fufu-sidebar__label {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fufu-sidebar__tip,
+.fufu-sidebar__footer,
+.fufu-sidebar [data-when='collapsed'],
+.fufu-sidebar__toggle[hidden] {
+	display: none;
+}
+
+@media screen and (min-width: 50rem) {
+	:root[data-has-sidebar] {
+		/* PageFrame 仍用 Starlight 的展开宽度预留稳定的主内容区域。 */
+		--sl-sidebar-width: clamp(12rem, 18vw, 15.5rem);
+		--fufu-sidebar-width: var(--sl-sidebar-width);
+		--sl-sidebar-pad-x: 0.625rem;
+	}
+
+	:root[data-has-sidebar][data-sidebar-collapsed] { --fufu-sidebar-width: 4rem; }
+
+	.sidebar-pane:has(.fufu-sidebar) {
+		/* 收起后仍可滚动长导航；左右留白由面板 padding 分配。 */
+		inline-size: var(--fufu-sidebar-width);
+		scrollbar-gutter: auto;
+		scrollbar-width: thin;
+	}
+
+	.sidebar-content:has(> .fufu-sidebar) { padding-block-start: 1.125rem; }
+
+	.fufu-sidebar__footer:has(.fufu-sidebar__toggle:not([hidden])) {
+		display: block;
+		margin-block-start: auto;
+		padding-block: 0.75rem 0.25rem;
+		border-block-start: 1px solid var(--fufu-stroke);
+	}
+
+	.fufu-sidebar__toggle { color: var(--sl-color-gray-3); }
+
+	/* 标签在收起时仍提供链接和按钮的可访问名称。 */
+	[data-sidebar-collapsed] .fufu-sidebar__label {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		clip-path: inset(50%);
+	}
+
+	[data-sidebar-collapsed] .fufu-sidebar__caret { transform: rotate(180deg); }
+	[data-sidebar-collapsed] .fufu-sidebar [data-when='expanded'] { display: none; }
+	[data-sidebar-collapsed] .fufu-sidebar [data-when='collapsed'] { display: inline; }
+
+	/* 固定定位允许 Tooltip 越过滚动面板，保留与条目相同的垂直位置。 */
+	[data-sidebar-collapsed] .fufu-sidebar__item:not([data-tooltip-dismissed]):is(:hover, :focus-visible) > .fufu-sidebar__tip {
+		position: fixed;
+		z-index: 1;
+		inset-inline-start: calc(var(--fufu-sidebar-width) + 0.25rem);
+		display: block;
+		max-inline-size: min(18rem, calc(100vw - 5rem));
+		padding: 0.4375rem 0.625rem;
+		border: 1px solid var(--fufu-stroke);
+		border-radius: 0.4375rem;
+		background: var(--sl-color-bg-nav);
+		box-shadow: var(--sl-shadow-md);
+		color: var(--sl-color-white);
+		font-weight: 550;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	/* 填补按钮与 Tooltip 的间隙，鼠标可移入浮层阅读长标题。 */
+	.fufu-sidebar__tip::before {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: 100%;
+		inline-size: 1.125rem;
+	}
+}
+
+@media screen and (50rem <= width < 72rem) {
+	/* 为横跨视口的中屏目录栏让出空间，原生移动菜单位置独立。 */
+	.page:has(.fufu-docs-toc) .sidebar-pane {
+		inset-block-start: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height));
+	}
+}
+
+@media screen and (min-width: 50rem) and (prefers-reduced-motion: no-preference) {
+	:root[data-has-sidebar] { transition: --fufu-sidebar-width 180ms ease-out; }
+	.fufu-sidebar__item { transition: background-color 120ms ease, color 120ms ease; }
+	.fufu-sidebar__caret { transition: transform 180ms ease-out; }
+}

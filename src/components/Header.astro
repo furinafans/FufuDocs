@@ -1,0 +1,65 @@
+---
+import { getEntry } from 'astro:content';
+import { Icon } from '@astrojs/starlight/components';
+import config from 'virtual:starlight/user-config';
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+
+const { id } = Astro.locals.starlightRoute;
+const home = await getEntry('docs', 'index');
+// 复用文档中心已有的项目入口，项目切换和首页使用同一组链接。
+const projects = (home?.data.hero?.actions ?? []).filter(({ link }) => /^\/[^/]+\/?$/.test(link));
+const currentProject = projects.find(({ link }) => link.split('/')[1] === id.split('/')[0]);
+const productName = currentProject?.text.split(' · ')[0] ?? '项目';
+const showSearch = config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+---
+
+<div class="fufu-header">
+	<div class="fufu-header__start">
+		<SiteTitle />
+		{projects.length > 0 && (
+			<details class="fufu-projects print:hidden">
+				<summary>
+					<span class="sr-only">切换项目：</span>
+					<span>{productName}</span>
+					<Icon name="down-caret" size="1rem" />
+				</summary>
+				<nav aria-label="文档项目">
+					{projects.map((project) => (
+						<a href={project.link} aria-current={project === currentProject ? 'true' : undefined}>
+							{project.text}
+						</a>
+					))}
+				</nav>
+			</details>
+		)}
+	</div>
+	{showSearch && <div class="fufu-header__search print:hidden"><Search /></div>}
+	<div class="fufu-header__end print:hidden">
+		<div class="fufu-header__social sl-hidden md:sl-flex"><SocialIcons /></div>
+		<ThemeSelect />
+		<LanguageSelect />
+	</div>
+</div>
+
+<script>
+	const projects = document.querySelector<HTMLDetailsElement>('.fufu-projects');
+	const trigger = projects?.querySelector('summary');
+	if (projects && trigger) {
+		// 保持原生 details 的键盘操作，并支持点击外部和 Escape 收起。
+		document.addEventListener('click', (event) => {
+			if (!event.composedPath().includes(projects)) projects.open = false;
+		});
+		projects.addEventListener('focusout', (event) => {
+			if (event.relatedTarget && !projects.contains(event.relatedTarget as Node)) projects.open = false;
+		});
+		projects.addEventListener('keydown', (event) => {
+			if (event.key !== 'Escape' || !projects.open) return;
+			projects.open = false;
+			trigger.focus();
+		});
+	}
+</script>

@@ -1,0 +1,18 @@
+---
+import TwoColumnContent from '@astrojs/starlight/components/TwoColumnContent.astro';
+
+const { entry, toc } = Astro.locals.starlightRoute;
+---
+
+{entry.data.template === 'doc' ? (
+	<div class:list={['fufu-docs-layout', { 'fufu-docs-layout--with-toc': toc }]}>
+		{/* 正文和目录共用阅读容器，目录内容继续由 Starlight 的插槽提供。 */}
+		{toc && <aside class="fufu-docs-toc print:hidden"><slot name="right-sidebar" /></aside>}
+		<div class="main-pane fufu-docs-main"><slot /></div>
+	</div>
+) : (
+	<TwoColumnContent>
+		<slot name="right-sidebar" slot="right-sidebar" />
+		<slot />
+	</TwoColumnContent>
+)}
