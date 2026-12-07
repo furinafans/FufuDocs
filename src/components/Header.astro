@@ -8,7 +8,7 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 
-const { id } = Astro.locals.starlightRoute;
+const { id, hasSidebar } = Astro.locals.starlightRoute;
 const home = await getEntry('docs', 'index');
 // 复用文档中心已有的项目入口，项目切换和首页使用同一组链接。
 const projects = (home?.data.hero?.actions ?? []).filter(({ link }) => /^\/[^/]+\/?$/.test(link));
@@ -39,7 +39,8 @@ const showSearch = config.pagefind || config.components.Search !== '@astrojs/sta
 	</div>
 	{showSearch && <div class="fufu-header__search print:hidden"><Search /></div>}
 	<div class="fufu-header__end print:hidden">
-		<div class="fufu-header__social sl-hidden md:sl-flex"><SocialIcons /></div>
+		{/* 窄屏的社交链接由侧栏菜单承载，没有侧栏时留在顶栏。 */}
+		<div class:list={['fufu-header__social', hasSidebar ? 'sl-hidden md:sl-flex' : 'sl-flex']}><SocialIcons /></div>
 		<ThemeSelect />
 		<LanguageSelect />
 	</div>

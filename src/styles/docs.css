@@ -155,7 +155,7 @@
 
 @media screen and (width < 50rem) {
 	.fufu-header__end { gap: 0; }
-	.fufu-header__social { display: none; }
+	[data-has-sidebar] .fufu-header__social { display: none; }
 
 	/* 隐藏主题入口的文字，保留原生 select、系统选项和可访问名称。 */
 	.fufu-header starlight-theme-select label { justify-content: center; }
